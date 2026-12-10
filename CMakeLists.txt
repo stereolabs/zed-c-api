@@ -55,6 +55,7 @@ IF(MSVC)
 
 	INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/include/sl/c_api/zed_interface.h DESTINATION "${SL_C_INTERFACE_INCLUDE_DIR}/c_api/")
 	INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/include/sl/c_api/types_c.h DESTINATION "${SL_C_INTERFACE_INCLUDE_DIR}/c_api/")
+	INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/include/sl/c_api/zed_one_interface.h DESTINATION "${SL_C_INTERFACE_INCLUDE_DIR}/c_api/")
 	INSTALL(TARGETS ${PROJECT_NAME_INTERFACEC} RUNTIME DESTINATION "${SL_C_INTERFACE_BIN_DIR}" ARCHIVE DESTINATION "${SL_C_INTERFACE_LIB_DIR}" COMPONENT library)
 
 else(MSVC)
@@ -81,5 +82,6 @@ else(MSVC)
 	INSTALL(TARGETS ${PROJECT_NAME_INTERFACEC} DESTINATION "${SL_C_INTERFACE_LIB_DIR}")
 	INSTALL(FILES ${CMAKE_CURRENT_SOURCE_DIR}/include/sl/c_api/zed_interface.h DESTINATION "/usr/local/zed/include/sl/c_api")
 	INSTALL(FILES ${CMAKE_CURRENT_SOURCE_DIR}/include/sl/c_api/types_c.h DESTINATION "/usr/local/zed/include/sl/c_api")
+	INSTALL(FILES ${CMAKE_CURRENT_SOURCE_DIR}/include/sl/c_api/zed_one_interface.h DESTINATION "/usr/local/zed/include/sl/c_api")
 endif(MSVC)
 

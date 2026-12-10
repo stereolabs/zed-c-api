@@ -1,6 +1,6 @@
 ## C API
 
-This package lets you use the ZED stereo camera in C .The C API is a wrapper around the ZED SDK which is written in C++ optimized code.
+This package lets you use the ZED stereo and monocular cameras in C. The C API is a wrapper around the ZED SDK which is written in C++ optimized code.
 
 ## Getting started
 
@@ -44,6 +44,20 @@ Open a terminal in the root directory and execute the following command:
 ```
   #include <sl/c_api/zed_interface.h>
 ```
+
+### Monocular cameras
+
+- Monocular cameras use the same sl_zed_c library
+- Import the monocular interface alongside the stereo one:
+
+```
+  #include <sl/c_api/zed_interface.h>
+  #include <sl/c_api/zed_one_interface.h>
+```
+
+- Monocular functions are prefixed with `sl_one_` and mirror their stereo `sl_` counterparts
+- Monocular cameras use their own `camera_id` slots, independent from the stereo ones
+- `zed_interface.h` is still needed for `sl_mat_*()`, `sl_free()` and the process-wide timestamp clock functions
 
 ### Run the tutorials
 

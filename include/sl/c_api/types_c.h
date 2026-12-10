@@ -2067,6 +2067,171 @@ struct SL_InitParameters
 };
 
 /**
+\brief Structure containing the options used to initialize a camera.
+
+This class allows you to select multiple parameters for the camera to open such as the selected camera, resolution, coordinate system, and units of measurement.
+\n Once filled with the desired options, it should be passed to the sl_one_open_camera() function.
+
+\note For more info, read about the ZED SDK C++ class it mirrors:
+<a href="https://www.stereolabs.com/docs/api/structsl_1_1InitParametersOne.html">InitParametersOne</a>
+*/
+struct SL_InitParametersOne
+{
+	/**
+	\brief Input type used by sl_one_open_camera() to select how the camera is opened.
+
+	- \ref SL_INPUT_TYPE_USB : live camera on any bus (auto-detected), selected by serial number, otherwise by \ref camera_device_id
+	- \ref SL_INPUT_TYPE_GMSL, \ref SL_INPUT_TYPE_MIPI, \ref SL_INPUT_TYPE_HOLOSCAN : live camera on that bus, selected by bus port, otherwise by serial number, otherwise by \ref camera_device_id
+	- \ref SL_INPUT_TYPE_SVO : recorded SVO file
+	- \ref SL_INPUT_TYPE_STREAM : network stream, from its IP address and port
+
+	Default: \ref SL_INPUT_TYPE_USB
+	\note Ignored by the sl_one_open_camera_from_*() functions: each of them selects its own input type.
+	\note Available cameras and their id/serial number can be listed using sl_one_get_device_list() and sl_one_get_streaming_device_list().
+	\note Each camera will create its own memory (CPU and GPU),
+	therefore the number of cameras used at the same time can be limited by the configuration of your computer (GPU/CPU memory and capabilities).
+	*/
+	enum SL_INPUT_TYPE input_type;
+
+	/**
+	\brief Desired camera resolution.
+
+	Default: \ref SL_RESOLUTION_AUTO
+	\note Available resolutions are listed here: \ref SL_RESOLUTION.
+	 */
+	enum SL_RESOLUTION resolution;
+
+	/**
+	\brief Requested camera frame rate.
+
+	If set to 0, the highest FPS of the specified \ref resolution will be used.
+	\n Default: 0
+	\n\n See \ref SL_RESOLUTION for a list of supported frame rates.
+	\note If the requested \ref camera_fps is unsupported, the closest available FPS will be used.
+	 */
+	int camera_fps;
+
+	/**
+	\brief Id for identifying which camera to use from the connected cameras.
+	*/
+	int camera_device_id;
+
+	/**
+	\brief Defines if a flip of the images is needed.
+
+	If you are using the camera upside down, setting this parameter to \ref SL_FLIP_MODE_ON will cancel its rotation.
+	\n The images will be horizontally flipped.
+	\n Default: \ref SL_FLIP_MODE_OFF
+	*/
+	enum SL_FLIP_MODE camera_image_flip;
+
+	/**
+	\brief Defines if SVO playback will return frame to fit the real time.
+	\n Enabling this parameter will bring the SDK closer to a real simulation when playing back a file by using the images' timestamps.
+	\n Default: false
+	\note \ref sl_one_grab() will return an error when trying to play too fast, and frames will be dropped when playing too slowly.
+	*/
+	bool svo_real_time_mode;
+
+	/**
+	\brief Unit of spatial data for retrieval.
+
+	Default: \ref SL_UNIT_MILLIMETER
+		*/
+	enum SL_UNIT coordinate_unit;
+
+	/**
+	\brief \ref SL_COORDINATE_SYSTEM to be used as reference for the sensors data.
+
+	This parameter allows you to select the \ref SL_COORDINATE_SYSTEM used by the camera to return its measures.
+	\n This defines the order and the direction of the axis of the coordinate system.
+	\n Default: \ref SL_COORDINATE_SYSTEM_IMAGE
+		*/
+	enum SL_COORDINATE_SYSTEM coordinate_system;
+
+	/**
+	\brief NVIDIA graphics card id to use.
+
+	By default the SDK will use the most powerful NVIDIA graphics card found.
+	\n However, when running several applications, or using several cameras at the same time, splitting the load over available GPUs can be useful.
+	\n This parameter allows you to select the GPU used by the camera using an ID from 0 to n-1 GPUs in your PC.
+	\n Default: -1
+	\note A non-positive value will search for all CUDA capable devices and select the most powerful.
+	 */
+	int sdk_gpu_id;
+
+	/**
+	\brief Enable the ZED SDK verbose mode.
+
+	This parameter allows you to enable the verbosity of the ZED SDK to get a variety of runtime information in the console.
+	\n When developing an application, enabling verbose (<code>\ref sdk_verbose >= 1</code>) mode can help you understand the current ZED SDK behavior.
+	\n However, this might not be desirable in a shipped version.
+	\n Default: 1 (verbose messages enabled)
+	\note The verbose messages can also be exported into a log file.
+	 */
+	int sdk_verbose;
+
+	/**
+	\brief Define the behavior of the automatic camera recovery during sl_one_grab() function call.
+
+	When async is enabled and there's an issue with the communication with the camera,
+	sl_one_grab() will exit after a short period and return the \ref SL_ERROR_CODE_CAMERA_REBOOTING warning.
+	\n The recovery will run in the background until the correct communication is restored.
+	\n When \ref async_grab_camera_recovery is false, the sl_one_grab() function is blocking and will return
+	only once the camera communication is restored or the timeout is reached.
+	\n Default: false
+	 */
+	bool async_grab_camera_recovery;
+
+	/**
+	\brief Define the HDR mode when available.
+
+	When set to true, the camera will be set in HDR mode if the camera model and resolution allows it.
+	\n Otherwise, the camera will be fallback to a compatible mode.
+	\n HDR (High Dynamic Range) enhances image quality in scenes with high contrast, providing greater detail in both the brightest and darkest areas.
+	\n Default: false
+	 */
+	bool enable_hdr;
+
+	/**
+	\brief Decryption key required to open an SVO file that was recorded with encryption.
+
+	Leave empty (all zeros) if the SVO file is not encrypted.
+	\note Must match the \ref SL_RecordingParameters::encryption_key used during recording.
+	 */
+	unsigned char svo_decryption_key[256];
+
+	/**
+	\brief Requested full-scale range of the accelerometer.
+
+	The range in use is reported by the accelerometer \ref SL_SensorParameters "range" of the camera information.
+	\n Only the ZED X family supports it, with ZED X driver 1.5.0 or later. Other cameras, and older drivers, keep their default range.
+
+	Default: \ref SL_ACCELEROMETER_RANGE_DEFAULT (camera default, ±12 g on ZED X One cameras)
+	 */
+	enum SL_ACCELEROMETER_RANGE imu_accelerometer_range;
+
+	/**
+	\brief Requested full-scale range of the gyroscope.
+
+	Same availability as \ref imu_accelerometer_range.
+
+	Default: \ref SL_GYROSCOPE_RANGE_DEFAULT (camera default, ±1000 deg/s on ZED X One cameras)
+	 */
+	enum SL_GYROSCOPE_RANGE imu_gyroscope_range;
+
+	/**
+	\brief Requested IMU sampling rate.
+
+	Sets the rate of the gyroscope, and so of the IMU data. 400 Hz needs ZED X driver 1.5.0 or later; otherwise the IMU runs at 200 Hz.
+	\ref SL_IMU_SAMPLING_RATE_OFF opens the camera without its IMU (no IMU data, motion sensors reported unavailable).
+
+	Default: \ref SL_IMU_SAMPLING_RATE_DEFAULT (camera default, 200 Hz on ZED X One cameras)
+	 */
+	enum SL_IMU_SAMPLING_RATE imu_sampling_rate;
+};
+
+/**
 \brief Structure containing parameters that defines the behavior of sl_grab().
 
 The default constructor sets all parameters to their default settings.
@@ -2423,6 +2588,64 @@ struct SL_CameraInformation {
 	\brief Camera configuration parameters stored in a \ref SL_CameraConfiguration.
 	*/
 	struct SL_CameraConfiguration camera_configuration;
+	/**
+	\brief Sensors configuration parameters stored in a \ref SL_SensorsConfiguration.
+	*/
+	struct SL_SensorsConfiguration sensors_configuration;
+};
+
+/**
+\brief Structure containing information about the camera sensor.
+\note This object is meant to be used as a read-only container, editing any of its field won't impact the ZED SDK.
+\warning \ref SL_CameraParameters are returned in \ref SL_COORDINATE_SYSTEM_IMAGE, they are not impacted by the \ref SL_InitParametersOne.coordinate_system.
+*/
+struct SL_CameraOneConfiguration {
+	/**
+	\brief Intrinsic parameters for rectified/undistorted images.
+	*/
+	struct SL_CameraParameters calibration_parameters;
+	/**
+	\brief Intrinsic parameters for unrectified/distorted images.
+	*/
+	struct SL_CameraParameters calibration_parameters_raw;
+	/**
+	\brief Internal firmware version of the camera.
+	*/
+	unsigned int firmware_version;
+	/**
+	\brief FPS of the camera.
+	*/
+	float fps;
+	/**
+	\brief Resolution of the camera.
+	*/
+	struct SL_Resolution resolution;
+};
+
+/**
+\brief Structure containing information of a single camera (serial number, model, input type, etc.)
+
+That information about the camera will be returned by sl_one_get_camera_information().
+
+\note This object is meant to be used as a read-only container, editing any of its field won't impact the SDK.
+ */
+struct SL_CameraOneInformation {
+	/**
+	\brief Serial number of the camera.
+	*/
+	unsigned int serial_number;
+	/**
+	\brief Model of the camera (see \ref SL_MODEL).
+	*/
+	enum SL_MODEL camera_model;
+	/**
+	\brief Input type used in the ZED SDK.
+	*/
+	enum SL_INPUT_TYPE input_type;
+	/**
+	\brief Camera configuration parameters stored in a \ref SL_CameraOneConfiguration.
+	*/
+	struct SL_CameraOneConfiguration camera_configuration;
 	/**
 	\brief Sensors configuration parameters stored in a \ref SL_SensorsConfiguration.
 	*/
